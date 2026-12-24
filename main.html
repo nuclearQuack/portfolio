@@ -74,7 +74,7 @@
     const trails = group.children.map((orb) =>
         trailMaterials.map((m,j) => {
             const sprite = new THREE.Sprite(m);
-            sprite.scale.setScalar(0.75 * (1 - j / TRAIL_LENGTH)); // shrinks toward the tail
+            sprite.scale.setScalar(0.3 * (1 - j / TRAIL_LENGTH)); // shrinks toward the tail
             orb.getWorldPosition(sprite.position); // start at the orb's position
             scene.add(sprite);
             return sprite;
@@ -84,10 +84,16 @@
     camera.position.z = 5;
 
     renderer.setAnimationLoop(() => {
-        // Angles are in radians (2π ≈ 6.28 is one full turn), added once per frame.
-        group.rotation.x += 0.005; // forward/back tumble: about 21 s per turn
-        group.rotation.y += 0.007; // left/right tumble: about 14 s per turn
-        group.rotation.z += 0.02; // spin: about 1 s per turn
+        const t = performance.now() / 1000;
+
+        // each orb moves along the flat ring at its own speed
+        group.children.forEach((orb, k) => {
+            const angle = t * k * 0.1;
+            orb.position.set(Math.cos(angle) * 1.2, Math.sin(angle) * 1.2, 0);
+        });
+
+        // 'XZY' applies Y first, then Z, then X to each point
+        group.rotation.set(t * 0.52, t * 1.1, t * 2.15, 'XZY');
 
         trails.forEach((trail, i) => {
             const orb = group.children[i];
