@@ -26,12 +26,6 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    // const orb = new THREE.Mesh(
-    //     new THREE.SphereGeometry(.2, 32, 32),
-    //     new THREE.MeshBasicMaterial({ color: 0x46b7d7 })
-    // );
-    // scene.add(orb);
-
     // soft glow: a faded circle drawn on a canvas
     const c = document.createElement('canvas');
     c.width = c.height = 128;
@@ -61,42 +55,86 @@
         glow.scale.set(1.5, 1.5, 1);
         orb.add(glow);
         orb.scale.setScalar(0.5);
-        orb.position.x = 1.2; // radius of the invisible sphere
 
-        const tilt = new THREE.Group();
-        tilt.rotation.set(i * 0.9, i * 0.5, 0); // a different angle for each orbit
-
-        const spinner = new THREE.Group();
-        spinner.rotation.z = (i / 7) * Math.PI * 2; // a different starting point
-
-        spinner.add(orb);
-        tilt.add(spinner);
-        group.add(tilt);
-        spinners.push(spinner);
+        const angle = (i / 7) * Math.PI * 2;
+        orb.position.set(Math.cos(angle) * 1.2, Math.sin(angle) * 1.2, 0);
+        group.add(orb);
     }
 
-    // orb.add(glowMaterial);
-    // orb.scale.setScalar(0.5);
-    // orb.position.x = -2.5;
+    const TRAIL_LENGTH = 30; // how many glows follow each orb
+
+    // one material per step, each fainter than the one before
+    const trailMaterials = [];
+    for (let j = 0; j < TRAIL_LENGTH; j++) {
+        const m = glowMaterial.clone();
+        m.opacity = 0.08 * (1 - j / TRAIL_LENGTH);
+        trailMaterials.push(m);
+    }
+
+    const trails = group.children.map((orb) =>
+        trailMaterials.map((m,j) => {
+            const sprite = new THREE.Sprite(m);
+            sprite.scale.setScalar(0.75 * (1 - j / TRAIL_LENGTH)); // shrinks toward the tail
+            orb.getWorldPosition(sprite.position); // start at the orb's position
+            scene.add(sprite);
+            return sprite;
+        })
+    )
 
     camera.position.z = 5;
 
-    // renderer.render(scene, camera);
     renderer.setAnimationLoop(() => {
-        spinners.forEach((spinner) => spinner.rotation.z += 0.02);
+        // Angles are in radians (2π ≈ 6.28 is one full turn), added once per frame.
+        group.rotation.x += 0.005; // forward/back tumble: about 21 s per turn
+        group.rotation.y += 0.007; // left/right tumble: about 14 s per turn
+        group.rotation.z += 0.02; // spin: about 1 s per turn
 
+        trails.forEach((trail, i) => {
+            const orb = group.children[i];
+            // move each sprite to the position of the orb, then move it down the trail
+            for (let j = trail.length - 1; j > 0; j--) {
+                trail[j].position.copy(trail[j - 1].position);
+            }
+            orb.getWorldPosition(trail[0].position);
+        });
+
+        // x and y tilt the ring in 3D. Their speeds differ, so the pattern
+        // takes a long time to repeat.
         renderer.render(scene, camera);
     });
 
+    const selectSound = new Audio('audio/SCPH-10000_00021.wav');
+    const confirmSound = new Audio('audio/SCPH-10000_00022.wav');
+    
+    function playSound(sound) {
+        [selectSound, confirmSound].forEach(s => {
+            s.pause()
+            s.currentTime = 0;
+        });
+        sound.play();
+    }
+
     const items = document.querySelectorAll('#menu div');
     let index = 0;
+    items.forEach((item, i) => {
+        item.style.cursor = 'pointer';
+
+        item.addEventListener('click', () => {
+            index = i;
+            items.forEach((el) => el.classList.toggle('selected', el === item));
+            playSound(confirmSound);
+            console.log('Selected:', item.textContent);
+        });
+    });
 
     window.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowUp') {
             index--;
+            playSound(selectSound);
             if (index < 0) index = items.length - 1;
         } else if (event.key === 'ArrowDown') {
             index++;
+            playSound(selectSound);
             if (index >= items.length) index = 0;
         }
         items.forEach((item, i) => {
