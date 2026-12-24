@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bubble tank menu</title>
+<meta name="claude:search" content="A retro console-style website menu built with Three.js. Glass bubbles drift in a teal tank; pick one with arrow keys or a tap and press Enter to open it.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 50% 30%,#11706f,#03262e 75%);color:#e6fff8;font:16px/1.5 "Trebuchet MS",sans-serif}
+canvas{position:fixed;inset:0}
+nav{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;color:inherit;background:none;border:1px solid #6fbfb4;border-radius:20px;padding:6px 16px;cursor:pointer}
+button[aria-current=true]{background:#e6fff8;color:#03262e}
+h1{position:fixed;top:env(safe-area-inset-top,0px);left:20px;font-weight:400;font-size:1.4rem}
+#panel{position:fixed;inset:0;margin:auto;width:min(360px,90vw);height:max-content;background:#03262ef2;border:1px solid #6fbfb4;border-radius:16px;padding:24px;text-align:center}
+#panel[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>My site</h1>
+<nav></nav>
+<div id="panel" hidden><h2></h2><p>Your page content goes here.</p><button id="back">Back (Esc)</button></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const names = ['Projects', 'About', 'Photos', 'Contact'];
+const nav = document.querySelector('nav'), panel = document.getElementById('panel');
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcffff2, 0x043038, 1.5));
+const light = new THREE.PointLight(0xffffff, 60);
+light.position.set(3, 4, 4);
+scene.add(light);
+
+const sphere = new THREE.SphereGeometry(0.8, 48, 32);
+const shapes = [new THREE.BoxGeometry(.6, .6, .6), new THREE.TorusGeometry(.32, .12, 16, 40),
+  new THREE.OctahedronGeometry(.45), new THREE.ConeGeometry(.35, .6, 24)];
+
+const bubbles = names.map((name, i) => {
+  const group = new THREE.Group();
+  group.add(new THREE.Mesh(sphere, new THREE.MeshPhongMaterial({
+    color: 0x9ff5e4, transparent: true, opacity: .25, shininess: 120, depthWrite: false })));
+  const core = new THREE.Mesh(shapes[i % shapes.length], new THREE.MeshStandardMaterial({ color: 0xffc46b }));
+  group.add(core);
+  scene.add(group);
+  const button = nav.appendChild(document.createElement('button'));
+  button.textContent = name;
+  button.onclick = () => i === selected ? open() : select(i);
+  return { group, core, button };
+});
+
+let selected = 0;
+function select(i) {
+  selected = (i + names.length) % names.length;
+  bubbles.forEach((b, n) => b.button.setAttribute('aria-current', n === selected));
+}
+function open() { panel.querySelector('h2').textContent = names[selected]; panel.hidden = false; }
+document.getElementById('back').onclick = () => panel.hidden = true;
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') panel.hidden = true;
+  if (!panel.hidden) return;
+  if (e.key === 'ArrowRight') select(selected + 1);
+  if (e.key === 'ArrowLeft') select(selected - 1);
+  if (e.key === 'Enter') { e.preventDefault(); open(); }
+});
+
+const ray = new THREE.Raycaster();
+renderer.domElement.onclick = e => {
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const i = bubbles.findIndex(b => ray.intersectObject(b.group, true).length);
+  if (i >= 0) i === selected ? open() : select(i);
+};
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.position.z = Math.max(7, 7.5 / camera.aspect);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+resize();
+select(0);
+
+const target = new THREE.Vector3();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(ms => {
+  const t = calm ? 0 : ms / 1000;
+  bubbles.forEach((b, i) => {
+    const on = i === selected;
+    target.set((i - (names.length - 1) / 2) * 1.9, Math.sin(t + i * 1.7) * .3, on ? 1.5 : -.5);
+    b.group.position.lerp(target, .07);
+    b.core.rotation.set(t * .4, t * (on ? 1.6 : .4), 0);
+    b.core.material.emissive.setHex(on ? 0x995500 : 0x000000);
+  });
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
