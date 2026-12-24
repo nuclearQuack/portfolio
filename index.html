@@ -7,24 +7,25 @@
     #menu { position: fixed; top: 40%; left: 20%; right: 0; text-align: center;
         font: 48px sans-serif; color: #777; }
     #menu .selected { color: #46b7d7; }
-
-    #about { position: fixed; top: 25%; left: 45%; right: 8%;
-        font: 22px sans-serif; color: #ddd; }
-    #about h2 { font-size: 36px; color: #46b7d7; }
     #menu[hidden] { display: none; }
+
+    main { position: fixed; top: 25vh; left: 45%; right: 8%;
+        color: #ddd; font: 22px/1.6 sans-serif; }
+    main h1 { view-transition-name: about-title; width: fit-content;
+        font-size: 48px; color: #46b7d7; }
+    main p { animation: fade-in 1s ease 0.4s both; }
+    @keyframes fade-in { from { opacity: 0; } }
+
+
+    @view-transition { navigation: auto; }
+    #about-link { view-transition-name: about-title; width: fit-content; margin: 0 auto; }
 </style>
 
 <html>
     <div id="menu">
         <div class="selected">Projects</div>
-        <div>About</div>
+        <div id="about-link">About</div>
         <div>Contact</div>
-    </div>
-
-    <div id="about" hidden>
-        <h2>About</h2>
-        <p>Hi, my name is [redacted]! I'm a software engineer in test by day and a hobbyist programmer the rest of the time. I developed games, built websites, and done volunteer programming for various organizations.</p>
-        <p>Pres Esc to go back</p>
     </div>
 </html>
 
@@ -166,25 +167,47 @@
         });
     });
 
-    const about = document.querySelector('#about');
     const menu = document.querySelector('#menu');
+    const aboutLink = document.querySelector('#about-link');
 
-    function showAbout(show) {
-        menu.hidden = show;
-        about.hidden = !show;
-        targetX = show ? -3.5 : -2.5;
+    function transition(update) {
+        if (document.startViewTransition) {
+            document.startViewTransition(update);
+        } else {
+            update();
+        }
     }
 
-    const aboutLink = [...items].find(item => item.textContent === 'About');
-    aboutLink.addEventListener('click', () => showAbout(true));
+    async function goToAbout() {
+        const html = await (await fetch('about.html')).text();
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        transition(() => {
+            if (document.querySelector('main')) return; // already there
+            menu.hidden = true;
+            document.body.append(page.querySelector('main'));
+            targetX = -3.5;
+            history.pushState({}, '', 'about.html');
+        });
+    }
 
+    window.addEventListener('popstate', () => {
+        if (location.pathname.endsWith('about.html')) return goToAbout();
+
+        transition(() => {
+            const main = document.querySelector('main');
+            if (main) main.remove();
+            menu.hidden = false;
+            targetX = -2.5;
+        });
+    });
+
+    aboutLink.addEventListener('click', goToAbout);
     window.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' && items[index].textContent === 'About') {
-            showAbout(true);
+        const main = document.querySelector('main');
+        if (event.key === 'Enter' && !main && items[index] === aboutLink) {
+            goToAbout();
         } else
-        if (event.key === 'Escape') {
-            showAbout(false);
-        }
+        if (event.key === 'Escape' && main) history.back();
     });
 
 </script>
