@@ -5,7 +5,7 @@
     }
 
     #menu { position: fixed; top: 40%; left: 20%; right: 0; text-align: center;
-        font: 32px sans-serif; color: #777; }
+        font: 48px sans-serif; color: #777; }
     #menu .selected { color: #46b7d7; }
 </style>
 
@@ -26,11 +26,11 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    const orb = new THREE.Mesh(
-        new THREE.SphereGeometry(.2, 32, 32),
-        new THREE.MeshBasicMaterial({ color: 0x46b7d7 })
-    );
-    scene.add(orb);
+    // const orb = new THREE.Mesh(
+    //     new THREE.SphereGeometry(.2, 32, 32),
+    //     new THREE.MeshBasicMaterial({ color: 0x46b7d7 })
+    // );
+    // scene.add(orb);
 
     // soft glow: a faded circle drawn on a canvas
     const c = document.createElement('canvas');
@@ -42,21 +42,49 @@
     ctx.fillStyle = fade;
     ctx.fillRect(0, 0, 128, 128);
 
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial ({
+    const geometry = new THREE.SphereGeometry(.2, 32, 32);
+    const material = new THREE.MeshBasicMaterial({ color: 0x46b7d7 });
+    const glowMaterial = new THREE.SpriteMaterial ({
         map: new THREE.CanvasTexture(c),
         blending: THREE.AdditiveBlending,
         depthTest: false
-    }));
-    glow.scale.set(1.5, 1.5, 1);
-    orb.add(glow);
-    orb.scale.setScalar(0.5);
-    orb.position.x = -2.5;
+    });
+
+    const group = new THREE.Group();
+    scene.add(group);
+    group.position.x = -2.5;
+    const spinners = [];
+
+    for (let i = 0; i < 7; i++) {
+        const orb = new THREE.Mesh(geometry, material);
+        const glow = new THREE.Sprite(glowMaterial);
+        glow.scale.set(1.5, 1.5, 1);
+        orb.add(glow);
+        orb.scale.setScalar(0.5);
+        orb.position.x = 1.2; // radius of the invisible sphere
+
+        const tilt = new THREE.Group();
+        tilt.rotation.set(i * 0.9, i * 0.5, 0); // a different angle for each orbit
+
+        const spinner = new THREE.Group();
+        spinner.rotation.z = (i / 7) * Math.PI * 2; // a different starting point
+
+        spinner.add(orb);
+        tilt.add(spinner);
+        group.add(tilt);
+        spinners.push(spinner);
+    }
+
+    // orb.add(glowMaterial);
+    // orb.scale.setScalar(0.5);
+    // orb.position.x = -2.5;
 
     camera.position.z = 5;
 
     // renderer.render(scene, camera);
     renderer.setAnimationLoop(() => {
-        orb.position.y = Math.sin(Date.now() * 0.002) * 0.3;
+        spinners.forEach((spinner) => spinner.rotation.z += 0.02);
+
         renderer.render(scene, camera);
     });
 
