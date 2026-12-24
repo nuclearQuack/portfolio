@@ -7,6 +7,11 @@
     #menu { position: fixed; top: 40%; left: 20%; right: 0; text-align: center;
         font: 48px sans-serif; color: #777; }
     #menu .selected { color: #46b7d7; }
+
+    #about { position: fixed; top: 25%; left: 45%; right: 8%;
+        font: 22px sans-serif; color: #ddd; }
+    #about h2 { font-size: 36px; color: #46b7d7; }
+    #menu[hidden] { display: none; }
 </style>
 
 <html>
@@ -14,6 +19,12 @@
         <div class="selected">Projects</div>
         <div>About</div>
         <div>Contact</div>
+    </div>
+
+    <div id="about" hidden>
+        <h2>About</h2>
+        <p>Hi, my name is [redacted]! I'm a software engineer in test by day and a hobbyist programmer the rest of the time. I developed games, built websites, and done volunteer programming for various organizations.</p>
+        <p>Pres Esc to go back</p>
     </div>
 </html>
 
@@ -47,7 +58,6 @@
     const group = new THREE.Group();
     scene.add(group);
     group.position.x = -2.5;
-    const spinners = [];
 
     for (let i = 0; i < 7; i++) {
         const orb = new THREE.Mesh(geometry, material);
@@ -83,6 +93,8 @@
 
     camera.position.z = 5;
 
+    let targetX = -2.5;
+
     renderer.setAnimationLoop(() => {
         const t = performance.now() / 1000;
 
@@ -106,6 +118,7 @@
 
         // x and y tilt the ring in 3D. Their speeds differ, so the pattern
         // takes a long time to repeat.
+        group.position.x += (targetX - group.position.x) * 0.05;
         renderer.render(scene, camera);
     });
 
@@ -128,6 +141,7 @@
         item.addEventListener('click', () => {
             index = i;
             items.forEach((el) => el.classList.toggle('selected', el === item));
+            targetX = item.textContent === 'About' ? -3.5 : -2.5;
             playSound(confirmSound);
             console.log('Selected:', item.textContent);
         });
@@ -150,6 +164,27 @@
                 item.classList.remove('selected');
             }
         });
+    });
+
+    const about = document.querySelector('#about');
+    const menu = document.querySelector('#menu');
+
+    function showAbout(show) {
+        menu.hidden = show;
+        about.hidden = !show;
+        targetX = show ? -3.5 : -2.5;
+    }
+
+    const aboutLink = [...items].find(item => item.textContent === 'About');
+    aboutLink.addEventListener('click', () => showAbout(true));
+
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && items[index].textContent === 'About') {
+            showAbout(true);
+        } else
+        if (event.key === 'Escape') {
+            showAbout(false);
+        }
     });
 
 </script>
