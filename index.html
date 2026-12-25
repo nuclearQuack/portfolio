@@ -1,3 +1,5 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
     body {
         margin: 0;
@@ -10,6 +12,16 @@
     #menu[hidden] { display: none; }
     #menu div { width:fit-content; margin: 0 auto; cursor: pointer; }
     #menu div:hover { color: #46b7d7; }
+
+    @media (max-width: 768px) and (orientation: portrait) {
+        #menu {
+            top: auto;
+            bottom: 12%;
+            left: 0;
+            right: 0;
+            font-size: 36px;
+        }
+    }
 
     main { position: fixed; top: 25vh; left: 45%; right: 8%;
         color: #ddd; font: 22px/1.6 sans-serif; }
@@ -31,7 +43,7 @@
         radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.8) 100%); /* dark edges */
     }
 
-#menu, main { text-shadow: 0 0 8px currentColor; } /* glowing text */
+    #menu, main { text-shadow: 0 0 8px currentColor; } /* glowing text */
 
     @view-transition { navigation: auto; }
     #about-link { view-transition-name: about-title; width: fit-content; margin: 0 auto; }
@@ -111,6 +123,9 @@
     camera.position.z = 5;
 
     let targetX = -2.5;
+    const mobile = window.matchMedia(
+        '(max-width: 768px) and (orientation: portrait)'
+    );
 
     renderer.setAnimationLoop(() => {
         const t = performance.now() / 1000;
@@ -135,7 +150,16 @@
 
         // x and y tilt the ring in 3D. Their speeds differ, so the pattern
         // takes a long time to repeat.
-        group.position.x += (targetX - group.position.x) * 0.05;
+        if (mobile.matches) {
+            group.position.x = 0;
+            group.position.y = 1.4;
+            group.scale.setScalar(1.1);
+        } else {
+            group.position.x += (targetX - group.position.x) * 0.05;
+            group.position.y = 0;
+            group.scale.setScalar(1);
+        }
+        
         renderer.render(scene, camera);
     });
 
