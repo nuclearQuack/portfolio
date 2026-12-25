@@ -8,6 +8,8 @@
         font: 48px sans-serif; color: #777; }
     #menu .selected { color: #46b7d7; }
     #menu[hidden] { display: none; }
+    #menu div { width:fit-content; margin: 0 auto; cursor: pointer; }
+    #menu div:hover { color: #46b7d7; }
 
     main { position: fixed; top: 25vh; left: 45%; right: 8%;
         color: #ddd; font: 22px/1.6 sans-serif; }
@@ -209,6 +211,12 @@
             goToAbout();
         } else
         if (event.key === 'Escape' && main) history.back();
+    });
+
+    item.addEventListener('mouseenter', () => {
+        index = i;
+        items.forEach((el) => el.classList.toggle('selected', el === item));
+        playSound(selectSound);
     });
 
 </script>
