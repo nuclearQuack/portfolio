@@ -18,7 +18,20 @@
     main p { animation: fade-in 1s ease 0.4s both; }
     @keyframes fade-in { from { opacity: 0; } }
 
-    
+    body { background: radial-gradient(ellipse at center, #0b1c26, #000 70%); }
+
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none; /* clicks and hovers pass through */
+        background:
+            
+        radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.8) 100%); /* dark edges */
+    }
+
+#menu, main { text-shadow: 0 0 8px currentColor; } /* glowing text */
 
     @view-transition { navigation: auto; }
     #about-link { view-transition-name: about-title; width: fit-content; margin: 0 auto; }
