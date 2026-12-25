@@ -128,9 +128,10 @@
 
     const selectSound = new Audio('audio/SCPH-10000_00021.wav');
     const confirmSound = new Audio('audio/SCPH-10000_00022.wav');
+    const backSound = new Audio('audio/SCPH-10000_00025.wav');
     
     function playSound(sound) {
-        [selectSound, confirmSound].forEach(s => {
+        [selectSound, confirmSound, backSound].forEach(s => {
             s.pause()
             s.currentTime = 0;
         });
@@ -210,7 +211,10 @@
         if (event.key === 'Enter' && !main && items[index] === aboutLink) {
             goToAbout();
         } else
-        if (event.key === 'Escape' && main) history.back();
+        if (event.key === 'Escape' && main) {
+            playSound(backSound);
+            history.back();
+        }
     });
 
     item.addEventListener('mouseenter', () => {
