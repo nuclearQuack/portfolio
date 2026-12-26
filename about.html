@@ -1,21 +1,17 @@
-<style>
-    @view-transition { navigation: auto; }
-    body { margin: 0; background: black; color: #ddd; font: 22px/1.6 sans-serif; }
-    main { margin: 25vh 8% 0 45%; }
-    h1 { view-transition-name: about-title; width: fit-content;
-         font-weight:normal; font-size: 48px sans-serif; color: #46b7d7; }
-    p { animation: fade-in 1s ease 0.4s both; }
-    @keyframes fade-in { from { opacity: 0; } }
-</style>
-
-<main>
-    <h1>About</h1>
-    <p>Hi, I'm Lyndon! I'm a software engineer in test by day and a hobbyist programmer the rest of the time. I've developed games, built websites and done volunteer programming for various organizations.</p>
-    <p>Press Esc to go back.</p>
-</main>
-
-<script>
-    addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') location.href = 'index.html';
-    });
-</script>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About</title>
+    <link rel="stylesheet" href="css/site.css">
+    <script type="module" src="js/about.js"></script>
+</head>
+<body>
+    <main>
+        <h1>About</h1>
+        <p>Hi, I'm Lyndon! I'm a software engineer in test by day and a hobbyist programmer the rest of the time. I've developed games, built websites and done volunteer programming for various organizations.</p>
+        <p>Press Esc to go back.</p>
+    </main>
+</body>
+</html>
